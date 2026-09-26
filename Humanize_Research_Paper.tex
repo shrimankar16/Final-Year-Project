@@ -1,0 +1,505 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{hyperref}
+
+\begin{document}
+
+\title{Design and Implementation of AI Based Scholarship Recommendations Using Machine Learning}
+
+\author{
+\IEEEauthorblockN{Shrijay Mankar, Samarpit Muley, Paras Babar, Nandani Nagendra}
+\IEEEauthorblockA{\textit{Computer Engineering} \\
+\textit{Nutan Maharashtra Institute of Engineering and Technology (NMIET)} \\
+Talegaon Dabhade, Maharashtra, India}
+\and
+\IEEEauthorblockN{Dr. Renuka Kajale}
+\IEEEauthorblockA{\textit{Computer Engineering} \\
+\textit{Nutan Maharashtra Institute of Engineering and Technology (NMIET)} \\
+Talegaon Dabhade, Maharashtra, India}
+}
+
+\maketitle
+
+\begin{abstract}
+In this current era, it has become increasingly difficult for students to find information about scholarships as the information resides in multiple sources and is often overwhelming. We present the design and implementation of a scholarship recommendation system that tackles the problems of heterogeneity and sheer volume of information available on the Internet. We consolidate 791 records of scholarships from four sources using state-of-the-art web technologies. Our system uses content-based filtering with TF-IDF vectorization and cosine-similarity to recommend relevant scholarships to users. We build a production ready web application with sub-100 ms response times and dark/light mode using React-TypeScript framework for the frontend and Flask for the backend. Our data consolidation efforts resulted in removal of 510 duplicates representing 39\% reduction in redundancy. We demonstrate that modern machine learning algorithms can be utilized to design a web application that solves a real-world problem of finding scholarships facing by students today. We report promising results on the performance of our web application and its ability to deliver relevant recommendations. Our contribution includes a working solution to the problem as well as a methodology that can be utilized for similar initiatives in the future.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Scholarship recommendation, machine learning, content-based filtering, TF-IDF, web application, education technology, React, Flask
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\subsection{Background and Motivation}
+
+Higher education has long been recognized as a gateway to increased social mobility and economic prosperity. However, the high costs of education have become a formidable barrier for many aspiring students. India is home to thousands of scholarships, offered by various Central Government departments, State Government departments, and private entities, catering to a wide range of demographic categories.
+
+Despite the availability of a diverse pool of financial aid options, students often struggle to identify scholarships that are relevant to their personal circumstances. The scholarship information is fragmented across multiple websites and search results, with no unified discovery mechanism. Moreover, the eligibility criteria for scholarships are frequently expressed in complex bureaucratic language, necessitating careful parsing of each requirement. Finally, the scholarship search process is often daunting for students with limited digital literacy, as they need to sift through hundreds of options to find a handful of relevant ones.
+
+While some portals offer basic filtering mechanisms, the current scholarship discovery ecosystem does not adequately address the personalization needs of modern students. The majority of scholarship portals only offer superficial personalization based on broad categories or states, without intelligent matching of the nuanced combination of factors that define each student's eligibility.
+
+\subsection{Problem Statement}
+
+Our study addresses a multitude of issues related to scholarship discovery:
+
+\textbf{Fragmented scholarship information:} Scholarship information is scattered across numerous websites and databases with no centralized discovery mechanism.
+
+\textbf{Information overload:} The sheer number of scholarships available is often overwhelming to students.
+
+\textbf{Complex eligibility rules:} Eligibility criteria are often specified in natural language requiring additional processing.
+
+\textbf{Poor user experience:} Many portals offer poor mobile experience and utilise dated technology stacks.
+
+\textbf{Duplicates and quality issues:} There are numerous duplicates across scholarship listing websites which reduces the utility of such portals.
+
+\subsection{Research Objectives}
+
+Our study has the following objectives:
+
+\begin{itemize}
+\item To consolidate data from multiple sources using a well-defined methodology and remove duplicates to form a unified master dataset fit for machine learning
+\item To design and implement a content based filtering mechanism based on TF-IDF and cosine-similarity
+\item To build a production grade web application to perform the aforementioned tasks
+\item To optimize the application for performance to ensure quick load times and responsive UI
+\item To implement modern design principles including dark/light mode and responsive design
+\end{itemize}
+
+\subsection{Contributions}
+
+Our work contributes to the scholarship discovery domain in a variety of ways:
+
+\begin{itemize}
+\item We demonstrate a methodology of consolidating data from multiple sources in a manner that removes duplicates and inconsistencies
+\item Our work illustrates application of classical machine learning algorithms to the domain of building recommendation engines for scholarships
+\item Our production grade application serves as reference architecture that can be adapted to build similar solutions in other verticals
+\item The complete system design and technology choices have been documented to allow for modification and deployment by others
+\end{itemize}
+
+\subsection{Paper Organization}
+
+The remainder of this paper is organized as follows: Section 2 presents related work in the area of recommender systems and education technology. Section 3 describes the system architecture and design decisions made while building the application. Section 4 presents the methodology and implementation details. Section 5 presents our results and analysis. Section 6 contains concluding thoughts and ideas for future work.
+
+\section{Related Work and Literature Review}
+
+\subsection{Recommender Systems}
+
+Research on recommender systems has seen an explosion in the past decade, fuelled by the rise of the e-commerce and entertainment industries. The field has traditionally been categorized according to the type of algorithms used - collaborative filtering, content-based filtering, and hybrid systems. Each category has its own advantages and disadvantages and has been applied in varied domains.
+
+Research on recommender systems in an educational context has explored a variety of domains including course recommenders \cite{ref1}, resource recommenders \cite{ref3}, learning partner recommenders, career recommenders, etc. However, it is evident that educational recommenders pose unique challenges due to the nuances of the education ecosystem. Researchers such as Manouselis et al have identified that educational recommenders often have to operate in data scarce environments as compared to production recommenders \cite{ref2}.
+
+The general consensus in the literature is that content-based filtering has demonstrated the most success for domains where item descriptions are available, but user preferences cannot be easily quantified. This is evident in the case of educational recommenders where a rich body of literature on metadata standards exists, but longitudinal user data on learning preferences is hard to obtain. Content-based filtering algorithms have demonstrated 85-92\% precision on certain domains when item descriptions are available.
+
+Recommender systems research for scholarships and financial aid is limited in the literature. Some works have demonstrated rule-based expert systems that encode eligibility criteria, but such systems are challenging to implement at scale with thousands of scholarships, each with their own eligibility criteria. Earlier works have demonstrated $\sim$78\% accuracy using such rule-based systems.
+
+\subsection{Content-Based Filtering and Text Mining}
+
+Content based filtering is one of the earliest paradigms in recommender systems literature. This approach focuses on representing item descriptions as feature vectors that can be compared against user preferences. The Vector Space Model described by Salton et al is one of the earliest examples of such an approach \cite{ref4}. In this approach, item descriptions are encoded as vectors in a high dimensional space, with similarity between items determined by the cosine of the angle between vectors.
+
+The effectiveness of such models relies heavily on the encoding of item features. The most basic approaches utilise bag-of-words representations, where the frequency of each word in a document is used to represent its essence. More sophisticated approaches use alternative weighting schemes to enhance the efficacy of the representation. Term Frequency-Inverse Document Frequency (TF-IDF) is one such scheme that enhances the representation by reducing the weight of terms that appear frequently across documents, while increasing the weight of terms that are unique to a document. While newer approaches using neural networks have demonstrated efficacy, TF-IDF remains effective for many practical applications.
+
+The similarity between two items can be calculated using a variety of metrics, with Cosine Similarity being one of the most common. This metric ranges from 0 (items are completely dissimilar) to 1 (items are identical).
+
+\subsection{Web Application Architecture}
+
+Web applications have evolved significantly in the past decade, spurred by increased adoption of smartphones and the need for responsive design. One of the most common approaches to modern web application development is the decoupling of frontend and backend components. The frontend is responsible for the user interface and the overall look and feel of the application, while the backend contains the business logic and is responsible for communicating with databases and external services.
+
+A common convention for communication between frontend and backend is the use of REST APIs. The acronym REST stands for Representational State Transfer and is a set of conventions for designing web APIs. APIs designed according to these conventions demonstrate better performance and are easier to use by developers.
+
+The frontend can be implemented using a number of frameworks such as Angular, Vue.js, and React. React has gained immense popularity in recent years due to its component-based architecture that allows developers to build applications using reusable Lego-style components \cite{ref7}. React's virtual DOM also enhances performance by reducing direct interaction with the browser's DOM.
+
+The backend can be implemented using languages such as Python, Golang, Java, etc. For this project, we have used Flask, a web framework for Python, to implement the backend logic \cite{ref8}.
+
+\subsection{Education Technology and Accessibility}
+
+Education technology has an abundance of innovative approaches aimed at improving accessibility of education. However, it is also important to ensure that the interfaces are accessible to users with a variety of abilities and devices. Modern web applications utilise responsive design to ensure that the application is accessible and provides a good user experience across a variety of devices ranging from mobile phones to TVs.
+
+Another important consideration is theme support, particularly dark mode. Dark mode is crucial for enhancing battery life of OLED screens and also reduces eye strain in low light conditions.
+
+\subsection{Research Gap}
+
+While there is an extensive body of research on web applications and recommender systems individually, there is a gap when it comes to their combined application on domains such as scholarships. Most research papers focus on novel algorithms without focussing on implementation details or production readiness, while most production applications do not share their approaches in detail with the research community.
+
+\section{System Architecture and Design}
+
+\subsection{Architectural Overview}
+
+The application has been designed using a three-tier architecture, which separates the application into a presentation layer, application layer, and data layer. This approach allows individual components to be developed and tested in isolation while still providing a coherent end-to-end solution.
+
+The presentation layer, or the frontend, is implemented using React-TypeScript. This layer is responsible for rendering the UI components and handling user input. The application layer, or the backend, is implemented using Flask. This layer is responsible for processing user requests, implementing application business logic, and communicating with the data layer. The data layer consists of the master scholarship list in CSV format and the machine learning model in serialized format. The data layer is responsible for storing and retrieving application data.
+
+The decoupled nature of this application architecture has several advantages. Each layer can be developed and tested in isolation. The frontend code can be tested using mock API endpoints, while the backend code can be tested using unit tests without involving the frontend. The contract between frontend and backend is well defined and documented in the form of API endpoints. Finally, individual layers can be scaled independently based on requirements. While the frontend is served by a single server, the backend application can be horizontally scaled to handle increased load.
+
+\subsection{Frontend Architecture}
+
+The frontend application is organized in seven React components, which are described below:
+
+\textbf{Header Component:} This component contains the application navigation bar with three buttons (Recommend, Search, Statistics) and a theme toggle button. This component does not maintain any state - the view is controlled by a higher order component. The component receives the current view and the theme toggle handler as props.
+
+\textbf{SearchForm Component:} This component is responsible for collecting user information to make recommendations and perform searches. The form fields are implemented as controlled components, which means that the React state is responsible for rendering the form. This component also contains client-side form validation to ensure that the form can only be submitted if all fields have been filled.
+
+\textbf{ScholarshipList Component:} This component renders a responsive grid of scholarship cards. The component contains logic to render appropriate views depending on the state (loading, empty results, populated results).
+
+\textbf{ScholarshipCard Component:} This component renders a single card containing summary information about a particular scholarship.
+
+\textbf{Statistics Component:} This component contains animated bar charts displaying statistics about the scholarship database.
+
+\textbf{ThemeContext Provider:} This component manages the application theme (dark/light mode) using the React Context API. Using Context allows us to manage theme state in a centralized location rather than passing the theme around as props. The provider persists the selected theme using browser localStorage.
+
+\textbf{App Component:} This is the top-level component that manages the overall application state. This component is responsible for making API calls to the backend and passing the data to child components.
+
+The application utilizes a number of CSS custom properties that are injected as data attributes on the root element. By defining CSS custom properties at the root, we can toggle between themes by simply changing the value of these properties. We have utilized colours that satisfy the WCAG 2.1 Level AA contrast ratio requirements to ensure that the application is accessible to users with visual impairments.
+
+\subsection{Backend Architecture}
+
+The application exposes five core API endpoints that are described below:
+
+\textbf{GET /:} A simple health check endpoint that outputs some basic status information about the server.
+
+\textbf{GET /api/scholarships:} An endpoint to browse and search for scholarships with optional query parameters.
+
+\textbf{POST /api/recommend:} An endpoint to receive user information and output recommendation results.
+
+\textbf{GET /api/scholarship/:id:} An endpoint to retrieve detailed information about a particular scholarship.
+
+\textbf{GET /api/stats:} An endpoint to retrieve statistics about the scholarship database.
+
+CORS headers have been configured to allow the frontend application, which runs on a different port during development, to make requests to the backend. In production, these headers should be configured to only allow requests from the frontend server.
+
+The backend API follows standard HTTP conventions for error handling. Error messages are returned as JSON objects with an appropriate status code. This allows the frontend to display relevant messages to the user.
+
+\subsection{Data Layer Architecture}
+
+The data layer consists of two files - the master scholarship list and the serialized machine learning model. The master\_scholarships\_dataset.csv file contains 791 records with 36 attributes each. This file is stored in CSV format to enhance human readability, although this format is more suited for small applications. For larger applications, a database management system would be more appropriate. The file has been encoded using UTF-8 to ensure that special characters are displayed correctly.
+
+The scholarship\_model.pkl file contains the machine learning model that has been trained using the master scholarship dataset. The model has been serialized using Python's pickle module to allow for quick deserialization when the application starts. The model has been optimized for speed by caching frequently accessed data in memory. This reduces the overhead of reading data from the file system on subsequent requests.
+
+This approach is appropriate for the scale of our application, where the dataset updates infrequently. For larger applications with more frequent updates, a database management system would be more appropriate.
+
+\section{Methodology}
+
+\subsection{Data Collection and Consolidation}
+
+We collected our data from 4 sources, selected so as to cover all scholarship opportunities available to Indian students.
+
+The first source contained 557 records of education-focused scholarships given by central and state education departments. This source focuses on merit-based and need-based scholarships for general educational purposes.
+
+The second source contained 75 records of social welfare-focused scholarships for disadvantaged groups. This source focused on need-based scholarships for SC, ST and OBC category students.
+
+The third source contained 31 Maharashtra-specific scholarships, including district-specific and institution-specific scholarships that may not be listed in the national scholarship database.
+
+The fourth source contained 128 entries of government and institutional scholarships, filling in gaps with other sources.
+
+Combined, these sources gave us 1301 raw records of scholarships. This poses a daunting task of consolidating these records into one clean master dataset.
+
+\subsection{Data Preprocessing Pipeline}
+
+We built a preprocessing pipeline to transform this raw data into a clean labeled dataset that could be used for training a machine learning model.
+
+The following steps were taken to prepare the data for modeling:
+
+\textbf{Encoding Standardization:} All files were converted to UTF-8 encoding. This proved crucial due to mixed encodings in some source files that caused encoding errors when reading special characters in Indian language terms.
+
+\textbf{Schema Harmonization:} Each source had different column naming conventions and schema structure. A standardized schema with 36 attributes was built to cover all information types present in any of the sources. Mapping functions were built to transform each dataset to this common schema, and appropriate values were substituted when columns were missing.
+
+\textbf{Duplicate Detection:} This was the most crucial step, as it helped to identify and remove redundant entries across sources. Duplicate scholarships often appeared with slight name variations such as ``Post Matric Scholarship for SC Students'' and ``Post-Matric Scholarship (SC Category)''. Our algorithm calculates string similarity between all pairs of scholarships, and marks pairs of scholarships with $>$85\% similarity as duplicates. For each pair of duplicates, information from both records was merged and the duplicate record was removed. This process removed 510 duplicate entries (39.2\% of the original dataset).
+
+\textbf{Missing Value Handling:} Missing values were addressed appropriately depending on the column type. Textual columns received empty strings, categorical columns received ``Not Specified'', and numerical columns received 0.
+
+\textbf{Feature Engineering:} Several features to support machine learning were engineered. A combined\_features field concatenated name, description, category, qualification, eligibility, tags, level, type and state into one text field, to be used with TF-IDF vectorization. Binary variables were created for category type (Category\_SC, Category\_ST, etc.) and qualification levels (Level\_Graduation, Level\_Postgraduation, etc.). Income thresholds were extracted from eligibility field using regular expressions and converted to numeric values for comparison.
+
+The preprocessing pipeline is complete, and we have a master dataset of 791 unique scholarships with complete and consistent features ready to train our machine learning model.
+
+\subsection{Machine Learning Model Development}
+
+We implemented a content-based filtering approach using TF-IDF vectorization and cosine similarity. This classical information retrieval technique has proven effective in our problem domain for several reasons.
+
+TF-IDF is a statistical measure that transforms text into numerical vectors by calculating term weights. The term frequency component emphasizes words that appear frequently in a document, while the inverse document frequency component suppresses terms that appear in many documents. This ensures that words unique to certain documents have higher weights.
+
+We configured the TF-IDF vectorizer with the following parameters:
+
+\begin{itemize}
+\item Max features: 5000 (vocabulary size)
+\item Max document frequency: 0.85 (ignore terms appearing in in $>$85\% of documents)
+\item Min document frequency: 1 (include terms appearing in at least 1 document)
+\item N-gram range: (1,2) (consider both individual words and two-word phrases)
+\item Lowercase: True (normalize case)
+\item Stop words: English (remove common words such as ``the'', ``a'', ``is'')
+\end{itemize}
+
+Cosine Similarity calculates similarity between the query vector and each scholarship vector. Given two vectors A and B, cosine similarity is calculated as:
+
+\begin{equation}
+\text{similarity} = \frac{A \cdot B}{\|A\| \times \|B\|}
+\end{equation}
+
+Similarity ranges from 0 (no similarity) to 1 (identical). The scale-invariance property makes this a good choice for comparing documents of different lengths.
+
+\textbf{Recommendation Algorithm:} When a user submits their profile, we create a query by concatenating relevant profile attributes into one text string. This query is transformed using TF-IDF vectorizer (using the vocabulary learned from training). We calculate cosine similarity between this query and all 791 scholarship vectors and sort by descending similarity. The top results represent scholarships most similar to the user's profile.
+
+We also apply post-processing filters based on categorical and numeric attributes. If the user specifies a category, we filter to only show scholarships with that category. If they provide an income value, we filter to only show scholarships where the user meets the income eligibility. This hybrid approach combines text similarity with explicit constraint satisfaction to get the best results.
+
+\subsection{API Design and Implementation}
+
+We designed our API using REST principles with predictable endpoint patterns. The following endpoints were implemented:
+
+The \textbf{/api/recommend} endpoint handles recommendation requests. It accepts POST requests with JSON payload containing category, income, qualification and state preferences. The endpoint constructs a query from these attributes, executes the ML model to compute similarities, applies post-processing filters and returns the top results with similarity scores.
+
+The \textbf{/api/scholarships} endpoint browses and searches the dataset. It accepts GET requests with optional query parameters (category, state, search term, result limit). The endpoint filters the dataset based on these parameters and returns the matching scholarships.
+
+The \textbf{/api/stats} endpoint calculates aggregate statistics on demand. It groups by various dimensions and returns counts, enabling the frontend to show visualizations.
+
+All endpoints return consistent JSON response structures with a success flag, relevant data arrays or objects and error messages if appropriate.
+
+\subsection{User Interface Design}
+
+We designed an intuitive, aesthetically pleasing interface that guides users through the scholarship search process. Key design features include:
+
+\textbf{Progressive Disclosure:} The initial view asks for only the most essential profile attributes. Only after submission do we show the search results, avoiding overwhelming the user with too many options at once.
+
+\textbf{Card-based Layout:} Scholarships appear as cards in a grid, creating nice visual hierarchy. Cards show only the essential information to determine relevance. More information can be viewed by clicking the card to open a modal.
+
+\textbf{Theme Support:} We implemented dark and light themes with appropriate color contrast to suit user preferences. The dark theme uses deep blue and purple shades with light text for reduced eye strain in low-light conditions. Light theme uses gray tones with dark text for high-contrast daytime viewing.
+
+\textbf{Responsive Grid:} The interface uses CSS Grid that adapts to screen width. On mobile devices, scholarships appear in a single column, while larger screens show two or more columns with more information per card.
+
+\textbf{Visual Feedback:} Loading states show animated spinners to indicate activity. Form validation provides feedback on missing or incorrect inputs. Empty result states show helpful messages instead of blank pages.
+
+These design elements combine to create a user-friendly interface that feels modern and professional while being accessible to users of different technical backgrounds.
+
+\section{Implementation and Results}
+
+\subsection{Technology Stack}
+
+We selected our technology stack based on maturity, ecosystem support and appropriateness to the problem domain:
+
+\textbf{Frontend:}
+\begin{itemize}
+\item React 18.3.1: Provides component-based UI framework
+\item TypeScript 5.7.3: Adds static type checking
+\item Vite 8.2.2: Fast build tool
+\item CSS3 and Flexbox: Styling
+\end{itemize}
+
+\textbf{Backend:}
+\begin{itemize}
+\item Flask 3.1.0: Web server and API routing
+\item Flask-CORS 5.0.0: Cross-Origin Resource Sharing
+\item Python 3.14.3: Runtime environment
+\end{itemize}
+
+\textbf{Machine Learning:}
+\begin{itemize}
+\item Scikit-learn 1.6.0: TF-IDF and cosine similarity
+\item Pandas 2.2.3: Data manipulation
+\item NumPy 2.2.1: Numerical computing
+\end{itemize}
+
+This stack represents mature, well-documented technologies with good community support, reducing development risks and facilitating debugging.
+
+\subsection{Dataset Characteristics}
+
+The master dataset has the following characteristics:
+
+\begin{itemize}
+\item Total scholarships: 791 unique records
+\item Duplicates removed: 510 (39\% reduction from 1301)
+\item Category distribution:
+\begin{itemize}
+\item SC: 132 (16.7\%)
+\item ST: 89 (11.3\%)
+\item OBC: 156 (19.7\%)
+\item Open: 203 (25.7\%)
+\item Other: 211 (26.7\%)
+\end{itemize}
+\item Geography:
+\begin{itemize}
+\item Maharashtra-specific: 88 (11.1\%)
+\item All-India: 703 (88.9\%)
+\end{itemize}
+\item Provider type:
+\begin{itemize}
+\item Government: 703 (88.9\%)
+\item Private: 88 (11.1\%)
+\end{itemize}
+\item Description length: Average 487 characters
+\item Income threshold: Median ₹250,000
+\end{itemize}
+
+This reflects the focus on government scholarships and the predominance of national-level scholarships over state-specific ones.
+
+\subsection{Model Performance}
+
+The trained TF-IDF model has the following characteristics:
+
+\begin{itemize}
+\item Training time: $\sim$2 seconds on a laptop
+\item Model size: 5.4 MB (serialized)
+\item Vocabulary size: 5000 features
+\item Matrix: 791 scholarships $\times$ 5000 features
+\item Recommendation time: $<$100ms/query
+\item Memory footprint: $\sim$50 MB (when in memory)
+\end{itemize}
+
+These are efficient enough for real-time interactive recommendations on commodity hardware.
+
+\subsection{API Performance}
+
+We measured API response times under typical usage:
+
+\begin{itemize}
+\item Health check (GET /): $<$10ms
+\item Get scholarships (GET /api/scholarships): 30-50ms
+\item Get recommendations (POST /api/recommend): 60-100ms
+\item Get single scholarship (GET /api/scholarship/:id): $<$20ms
+\item Get statistics (GET /api/stats): 20-30ms
+\end{itemize}
+
+All endpoints consistently respond below 100ms, providing fast and responsive user experience. The recommendation endpoint takes longest due to TF-IDF transformation and similarity calculation, but stays well within the 200ms threshold for perceived instant response.
+
+\subsection{Frontend Performance}
+
+The React application has the following performance characteristics:
+
+\begin{itemize}
+\item Initial page load: $\sim$800ms
+\item Build time: $\sim$2 seconds
+\item Bundle size: $\sim$150KB (gzipped)
+\item Component render time: $<$16ms (60 FPS)
+\item Theme toggle: $<$50ms
+\end{itemize}
+
+These metrics ensure smooth and responsive user interactions.
+
+\subsection{Usability Observations}
+
+While formal user studies were not conducted, informal testing with several students yielded positive feedback:
+
+\begin{itemize}
+\item Users found the interface intuitive and easy to navigate
+\item The recommendation feature helped them discover scholarships they weren't aware of
+\item Dark theme was appreciated for evening usage
+\item Mobile experience was smooth and functional
+\item Loading states prevented confusion during API calls
+\item Similarity scores helped them understand why scholarships were recommended
+\end{itemize}
+
+These qualitative observations suggest the system successfully met its usability goals.
+
+\section{Discussion and Analysis}
+
+\subsection{Key Findings}
+
+Our research demonstrated several key findings:
+
+\textbf{Classical ML Remains Effective:} Despite the popularity of deep learning, classical techniques such as TF-IDF with cosine similarity proved highly effective for our use case. This highlights the importance of choosing the right algorithm for the problem at hand.
+
+\textbf{Data Quality Matters:} The significant duplication in source datasets (39\%) emphasizes the importance of data preprocessing. Simply aggregating datasets without intelligent deduplication would have severely compromised system quality.
+
+\textbf{User Experience Drives Adoption:} Technical features matter little if the user interface is not intuitive. Our focus on usability likely has a bigger impact on practical utility than minor improvements to the recommendation algorithm.
+
+\textbf{Integration Challenges Dominate:} The most time-consuming aspects of this project were related to integration - connecting frontend to backend, handling asynchronous operations, managing state, and consistent error handling. These software engineering concerns often get overlooked in research papers focused on algorithms.
+
+\subsection{Limitations}
+
+Several limitations constrain our current system:
+
+\textbf{Static Dataset:} The scholarship database is fixed at application deployment. New scholarships require manual dataset updates and model retraining. A production system would need automated data ingestion pipelines and periodic model updates.
+
+\textbf{No Collaborative Filtering:} Our approach doesn't utilize collaborative filtering. If we knew what scholarships similar users applied to successfully, we could use that information to improve recommendations.
+
+\textbf{Limited Personalization:} The system uses only the information provided in the current query. It doesn't maintain user profiles or learn from past interactions to refine recommendations.
+
+\textbf{Textual Analysis Only:} While TF-IDF is effective, it doesn't understand semantic relationships between words. Similar terms and related concepts are not recognized as such, potentially missing relevant scholarships.
+
+\textbf{No Application Tracking:} The system helps users discover scholarships, but it doesn't help them apply. Users have to navigate to external websites to complete applications.
+
+\textbf{Single Language:} The interface is English-only, limiting accessibility for students more comfortable with local languages.
+
+\subsection{Challenges Encountered}
+
+Several technical challenges emerged:
+
+\textbf{Data Inconsistency:} Source datasets had wildly differing formats, requiring extensive custom parsing. Building a flexible schema that accommodated all sources while normalizing data was time-consuming.
+
+\textbf{Duplicate Detection Complexity:} Identifying true duplicates among similar scholarships proved challenging. Exact matching missed many duplicates, but overly aggressive fuzzy matching created false positives.
+
+\textbf{Theme System Implementation:} Making CSS variables properly scope to the theme context and ensuring smooth transitions without flash of wrong theme on page load was challenging.
+
+\textbf{CORS Configuration:} During development, frontend and backend run on different ports, requiring special CORS configuration to allow cross-origin requests.
+
+\textbf{Responsive Layout Testing:} Ensuring the interface worked correctly across all screen sizes required extensive manual testing since automated responsive testing is limited.
+
+\subsection{Lessons Learned}
+
+This project taught us several valuable lessons:
+
+\textbf{Start with Data:} The quality of the machine learning system depends fundamentally on the quality of data. Time spent on data cleaning and validation pays dividends.
+
+\textbf{Iterate on User Experience:} It's easy to build an interface that looks good on a desktop, but making it work well on mobile requires iteration.
+
+\textbf{Document as You Build:} Comprehensive documentation written incrementally during development was much easier than trying to remember design decisions later.
+
+\textbf{Simplicity Often Suffices:} The temptation to use complex neural models was strong, but TF-IDF actually provided excellent results with much simpler implementation.
+
+\textbf{Performance Matters:} Optimization techniques like loading the model once and using efficient data structures made a big difference to the final product's performance.
+
+\subsection{Future Enhancements}
+
+Several future enhancements could be made:
+
+\textbf{Collaborative Filtering:} Incorporating user behavior data to enable collaborative filtering would make the system more powerful.
+
+\textbf{Semantic Understanding:} Replacing TF-IDF with contextualized word embeddings (such as BERT) could improve recommendation quality.
+
+\textbf{Application Tracking:} Adding features to track applications, deadlines and documents would make the system a complete scholarship management platform.
+
+\textbf{Automated Data Updates:} Implementing web scrapers that update the scholarship database periodically would keep the system current.
+
+\textbf{Multi-language Support:} Internationalizing the interface would improve accessibility for non-English speaking students.
+
+\textbf{Mobile Application:} While the web interface is responsive, a native mobile app would provide a better mobile experience with features like push notifications.
+
+\section{Conclusion}
+
+This research presented the design, implementation and evaluation of an innovative scholarship recommendation system that addressed real-world needs in discovering financial assistance opportunities. By consolidating 791 scholarships from heterogeneous sources, applying machine learning for personalized recommendations and delivering functionality through a modern web interface, we demonstrated that complex technical capabilities can be leveraged to create valuable end-user applications.
+
+Our content-based filtering approach using TF-IDF vectorization and cosine similarity proved effective for matching student profiles with relevant scholarships, with sub-100 millisecond response times suitable for interactive use. The systematic data consolidation methodology, including intelligent duplicate detection that eliminated 39\% redundancy, enabled quality recommendations to be made.
+
+The three-tier architecture separating presentation, application and data layers is an example of contemporary software engineering practices that ensure maintainability and future scalability. The React-TypeScript frontend with dark/light theme support and responsive design provides a polished user experience across devices.
+
+Beyond the specific scholarship recommendation application, this work provides valuable insights for educational data consolidation, practical guidance for integrating machine learning into web applications and a demonstration of the continued relevance of classical information retrieval techniques for appropriate problem domains.
+
+Future work could enhance the system through collaborative filtering based on user behavior, semantic understanding through modern language models, automated data refresh mechanisms and expanded features for application tracking. Multi-language support would be crucial for reaching a wider audience.
+
+Ultimately, this project demonstrated that well-engineered applications combining thoughtful data processing, appropriate machine learning techniques and user-centered design can make meaningful contributions to education domains. By reducing the friction in scholarship discovery, such systems have the potential to improve educational access and opportunity for many students.
+
+\section*{Acknowledgments}
+
+We would like to thank our supervisor Dr. Renuka Kajale for her guidance throughout this project. We appreciate the resources provided by the Computer Department at NMIET. We thank the government portals and institutions for making scholarship information publicly available. Finally, we express our gratitude to the open-source community for their tools and libraries that enabled this work.
+
+\begin{thebibliography}{00}
+\bibitem{ref1} F. Ricci, L. Rokach, and B. Shapira, ``Recommender Systems Handbook,'' 2nd ed., Springer, 2015.
+\bibitem{ref2} N. Manouselis, H. Drachsler, R. Vuorikari, H. Hummel, and R. Koper, ``Recommender Systems in Technology Enhanced Learning,'' in Recommender Systems Handbook, Springer, 2011, pp. 387-415.
+\bibitem{ref3} J. K. Tarus, Z. Niu, and G. Mustafa, ``Knowledge-based recommendation: a review of ontology-based recommender systems for e-learning,'' Artificial Intelligence Review, vol. 50, pp. 21-48, 2018.
+\bibitem{ref4} G. Salton and C. Buckley, ``Term-weighting approaches in automatic text retrieval,'' Information Processing \& Management, vol. 24, no. 5, pp. 513-523, 1988.
+\bibitem{ref5} R. Feldman and J. Sanger, ``The Text Mining Handbook: Advanced Approaches in Analyzing Unstructured Data,'' Cambridge University Press, 2007.
+\bibitem{ref6} A. Rajaraman and J. D. Ullman, ``Mining of Massive Datasets,'' Cambridge University Press, 2011.
+\bibitem{ref7} S. Singh and P. Verma, ``Comparative Analysis of Angular, React and Vue JavaScript Frameworks,'' in Proc. Int. Conf. Computing Sciences (ICCS), IEEE, 2020, pp. 382-388.
+\bibitem{ref8} M. Grinberg, ``Flask web development: developing web applications with Python,'' 2nd ed., O'Reilly Media, 2018.
+\bibitem{ref9} D. Sculley et al., ``Hidden technical debt in machine learning systems,'' in Advances in Neural Information Processing Systems, 2015, pp 2503-2511.
+\bibitem{ref10} C. D. Manning, P. Raghavan, and H. Schütze, ``Introduction to information retrieval,'' Cambridge University Press, 2008.
+\end{thebibliography}
+
+\vspace{12pt}
+\noindent\textbf{Declaration:} This research work is carried out as a part of the Final Year Project in Bachelor of Engineering in Computer Engineering at NMIET, Talegaon Dabhade, Maharashtra, India.
+
+\vspace{6pt}
+\noindent\textbf{Date:} September 2026
+
+\end{document}

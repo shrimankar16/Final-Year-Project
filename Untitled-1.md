@@ -1,0 +1,3 @@
+Problem Statement : Students in India struggle to discover relevant scholarship opportunities due to fragmented information across multiple platforms, overwhelming data volumes, and poor search capabilities, resulting in missed financial aid worth thousands of crores annually. This project addresses these challenges by consolidating 791 scholarships from heterogeneous sources and implementing an AI-powered recommendation system using TF-IDF vectorization and cosine similarity, delivered through a modern React-TypeScript web application with sub-100ms response times.
+Name : ScholarMatch
+Group : Shrijay Mankar(BECA-137), Samarpit Muley(BECA-140), Paras Babar(BECA-104), Nandani Nagendra(BECA-142)
