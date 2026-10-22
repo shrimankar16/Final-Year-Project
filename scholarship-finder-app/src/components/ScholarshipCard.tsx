@@ -28,9 +28,9 @@ function ScholarshipCard({ scholarship, onClick }: ScholarshipCardProps) {
     <div className="scholarship-card" onClick={onClick}>
       <div className="card-header">
         <h3 className="card-title">{scholarship.name}</h3>
-        {scholarship.score && (
+        {scholarship.score !== undefined && scholarship.score > 0 && (
           <span className="match-score">
-            {(scholarship.score * 100).toFixed(0)}% Match
+            {(scholarship.score * 100).toFixed(0)}% match
           </span>
         )}
       </div>
@@ -45,18 +45,18 @@ function ScholarshipCard({ scholarship, onClick }: ScholarshipCardProps) {
           <span className="tag tag-category">{scholarship.category}</span>
         )}
         {scholarship.state && (
-          <span className="tag tag-state">📍 {scholarship.state}</span>
+          <span className="tag tag-state">{scholarship.state}</span>
         )}
       </div>
 
       {scholarship.benefit && (
         <div className="card-benefit">
-          <strong>💰 Benefit:</strong> {truncate(scholarship.benefit, 100)}
+          <strong>Benefit:</strong> {truncate(scholarship.benefit, 100)}
         </div>
       )}
 
       <div className="card-footer">
-        <button className="view-details-btn">View Details →</button>
+        <button className="view-details-btn">View Details</button>
       </div>
     </div>
   );

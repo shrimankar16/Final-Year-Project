@@ -2,17 +2,18 @@ import { useState, useEffect } from 'react';
 import '../styles/Statistics.css';
 
 interface Stats {
-  total: number;
-  byCategory: { [key: string]: number };
-  byState: { [key: string]: number };
-  byType: { [key: string]: number };
-  maharashtraSpecific: number;
-  allIndia: number;
+  total_scholarships: number;
+  by_category: { [key: string]: number };
+  by_state: { [key: string]: number };
+  by_type: { [key: string]: number };
+  maharashtra_specific: number;
+  all_india: number;
 }
 
 function Statistics() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchStats();
@@ -24,9 +25,11 @@ function Statistics() {
       const data = await response.json();
       if (data.success) {
         setStats(data.stats);
+      } else {
+        setError('Failed to load statistics.');
       }
-    } catch (error) {
-      console.error('Error fetching statistics:', error);
+    } catch {
+      setError('Could not reach the server. Make sure the backend is running.');
     } finally {
       setLoading(false);
     }
@@ -41,54 +44,52 @@ function Statistics() {
     );
   }
 
-  if (!stats) {
+  if (error || !stats) {
     return (
       <div className="empty-state">
-        <p>Unable to load statistics</p>
+        <p>{error ?? 'Unable to load statistics.'}</p>
+        <button className="retry-btn" onClick={fetchStats}>Retry</button>
       </div>
     );
   }
 
   return (
     <div className="statistics-container">
-      <h2>📊 Scholarship Database Statistics</h2>
-      
+      <h2>Scholarship Database</h2>
+
       <div className="stats-grid">
         <div className="stat-card highlight">
-          <div className="stat-icon">🎓</div>
           <div className="stat-content">
-            <h3>{stats.total}</h3>
+            <h3>{stats.total_scholarships.toLocaleString()}</h3>
             <p>Total Scholarships</p>
           </div>
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon">🇮🇳</div>
           <div className="stat-content">
-            <h3>{stats.allIndia}</h3>
-            <p>All India Scholarships</p>
+            <h3>{stats.all_india.toLocaleString()}</h3>
+            <p>All India</p>
           </div>
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon">📍</div>
           <div className="stat-content">
-            <h3>{stats.maharashtraSpecific}</h3>
+            <h3>{stats.maharashtra_specific.toLocaleString()}</h3>
             <p>Maharashtra Specific</p>
           </div>
         </div>
       </div>
 
       <div className="stats-section">
-        <h3>📚 By Type</h3>
+        <h3>By Type</h3>
         <div className="stats-bars">
-          {Object.entries(stats.byType).map(([type, count]) => (
+          {Object.entries(stats.by_type).map(([type, count]) => (
             <div key={type} className="stat-bar">
-              <span className="bar-label">{type}</span>
+              <span className="bar-label">{type || 'Not Specified'}</span>
               <div className="bar-container">
                 <div
                   className="bar-fill"
-                  style={{ width: `${(count / stats.total) * 100}%` }}
+                  style={{ width: `${(count / stats.total_scholarships) * 100}%` }}
                 />
               </div>
               <span className="bar-value">{count}</span>
@@ -98,9 +99,9 @@ function Statistics() {
       </div>
 
       <div className="stats-section">
-        <h3>🎯 Top Categories</h3>
+        <h3>Top Categories</h3>
         <div className="stats-bars">
-          {Object.entries(stats.byCategory)
+          {Object.entries(stats.by_category)
             .slice(0, 8)
             .map(([category, count]) => (
               <div key={category} className="stat-bar">
@@ -108,7 +109,7 @@ function Statistics() {
                 <div className="bar-container">
                   <div
                     className="bar-fill"
-                    style={{ width: `${(count / stats.total) * 100}%` }}
+                    style={{ width: `${(count / stats.total_scholarships) * 100}%` }}
                   />
                 </div>
                 <span className="bar-value">{count}</span>
@@ -118,9 +119,9 @@ function Statistics() {
       </div>
 
       <div className="stats-section">
-        <h3>📍 Top States</h3>
+        <h3>Top States</h3>
         <div className="stats-bars">
-          {Object.entries(stats.byState)
+          {Object.entries(stats.by_state)
             .slice(0, 8)
             .map(([state, count]) => (
               <div key={state} className="stat-bar">
@@ -128,7 +129,7 @@ function Statistics() {
                 <div className="bar-container">
                   <div
                     className="bar-fill"
-                    style={{ width: `${(count / stats.total) * 100}%` }}
+                    style={{ width: `${(count / stats.total_scholarships) * 100}%` }}
                   />
                 </div>
                 <span className="bar-value">{count}</span>

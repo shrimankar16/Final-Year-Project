@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { ThemeProvider } from './context/ThemeContext';
 import Header from './components/Header';
 import SearchForm from './components/SearchForm';
@@ -26,18 +26,24 @@ interface Scholarship {
 function App() {
   const [scholarships, setScholarships] = useState<Scholarship[]>([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<'search' | 'recommend' | 'stats'>('recommend');
 
   const handleSearch = async (filters: any) => {
     setLoading(true);
+    setError(null);
     try {
-      const response = await fetch('http://localhost:5000/api/scholarships?' + new URLSearchParams(filters));
+      const response = await fetch(
+        'http://localhost:5000/api/scholarships?' + new URLSearchParams(filters)
+      );
       const data = await response.json();
       if (data.success) {
         setScholarships(data.scholarships);
+      } else {
+        setError(data.error ?? 'The server returned an error.');
       }
-    } catch (error) {
-      console.error('Error fetching scholarships:', error);
+    } catch {
+      setError('Could not reach the server. Make sure the backend is running on port 5000.');
     } finally {
       setLoading(false);
     }
@@ -45,20 +51,21 @@ function App() {
 
   const handleRecommend = async (profile: any) => {
     setLoading(true);
+    setError(null);
     try {
       const response = await fetch('http://localhost:5000/api/recommend', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(profile),
       });
       const data = await response.json();
       if (data.success) {
         setScholarships(data.recommendations);
+      } else {
+        setError(data.error ?? 'The server returned an error.');
       }
-    } catch (error) {
-      console.error('Error getting recommendations:', error);
+    } catch {
+      setError('Could not reach the server. Make sure the backend is running on port 5000.');
     } finally {
       setLoading(false);
     }
@@ -68,7 +75,7 @@ function App() {
     <ThemeProvider>
       <div className="app">
         <Header view={view} setView={setView} />
-        
+
         <main className="main-content">
           {view === 'stats' ? (
             <Statistics />
@@ -79,11 +86,15 @@ function App() {
                 onRecommend={handleRecommend}
                 mode={view}
               />
-              
+
               {loading ? (
                 <div className="loading-container">
                   <div className="loading-spinner"></div>
-                  <p>Finding scholarships for you...</p>
+                  <p>Searching...</p>
+                </div>
+              ) : error ? (
+                <div className="error-state">
+                  <p>{error}</p>
                 </div>
               ) : (
                 <ScholarshipList scholarships={scholarships} />
@@ -93,8 +104,7 @@ function App() {
         </main>
 
         <footer className="footer">
-          <p>© 2026 Scholarship Finder | Powered by AI & ML</p>
-          <p>Helping students find the right scholarships 🎓</p>
+          <p>© 2026 Scholarship Finder</p>
         </footer>
       </div>
     </ThemeProvider>

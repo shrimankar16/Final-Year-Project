@@ -29,9 +29,8 @@ function ScholarshipList({ scholarships }: ScholarshipListProps) {
   if (scholarships.length === 0) {
     return (
       <div className="empty-state">
-        <div className="empty-icon">🎓</div>
         <h3>No scholarships found</h3>
-        <p>Try adjusting your search criteria or get personalized recommendations!</p>
+        <p>Try adjusting your criteria and searching again.</p>
       </div>
     );
   }
@@ -40,8 +39,8 @@ function ScholarshipList({ scholarships }: ScholarshipListProps) {
     <>
       <div className="scholarship-list">
         <div className="list-header">
-          <h2>📚 {scholarships.length} Scholarships Found</h2>
-          <p>Click on any card to view full details</p>
+          <h2>{scholarships.length} Scholarships Found</h2>
+          <p>Select a result to view full details.</p>
         </div>
 
         <div className="cards-grid">
@@ -58,13 +57,17 @@ function ScholarshipList({ scholarships }: ScholarshipListProps) {
       {selectedScholarship && (
         <div className="modal-overlay" onClick={() => setSelectedScholarship(null)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <button className="modal-close" onClick={() => setSelectedScholarship(null)}>
-              ✕
+            <button
+              className="modal-close"
+              onClick={() => setSelectedScholarship(null)}
+              aria-label="Close"
+            >
+              &#x2715;
             </button>
-            
+
             <div className="modal-body">
               <h2>{selectedScholarship.name}</h2>
-              
+
               <div className="modal-badges">
                 {selectedScholarship.type && (
                   <span className="badge badge-type">{selectedScholarship.type}</span>
@@ -73,65 +76,65 @@ function ScholarshipList({ scholarships }: ScholarshipListProps) {
                   <span className="badge badge-category">{selectedScholarship.category}</span>
                 )}
                 {selectedScholarship.state && (
-                  <span className="badge badge-state">📍 {selectedScholarship.state}</span>
+                  <span className="badge badge-state">{selectedScholarship.state}</span>
                 )}
-                {selectedScholarship.score && (
+                {selectedScholarship.score !== undefined && selectedScholarship.score > 0 && (
                   <span className="badge badge-score">
-                    🎯 Match: {(selectedScholarship.score * 100).toFixed(0)}%
+                    Match: {(selectedScholarship.score * 100).toFixed(0)}%
                   </span>
                 )}
               </div>
 
               <div className="modal-section">
-                <h3>📖 Description</h3>
-                <p>{selectedScholarship.description || 'No description available'}</p>
+                <h3>Description</h3>
+                <p>{selectedScholarship.description || 'No description available.'}</p>
               </div>
 
               {selectedScholarship.benefit && (
                 <div className="modal-section">
-                  <h3>💰 Benefits</h3>
+                  <h3>Benefits</h3>
                   <p>{selectedScholarship.benefit}</p>
                 </div>
               )}
 
               {selectedScholarship.eligibility && (
                 <div className="modal-section">
-                  <h3>✅ Eligibility</h3>
+                  <h3>Eligibility</h3>
                   <p>{selectedScholarship.eligibility}</p>
                 </div>
               )}
 
               {selectedScholarship.qualification && (
                 <div className="modal-section">
-                  <h3>🎓 Qualification Required</h3>
+                  <h3>Qualification Required</h3>
                   <p>{selectedScholarship.qualification}</p>
                 </div>
               )}
 
               {selectedScholarship.income && (
                 <div className="modal-section">
-                  <h3>💵 Income Criteria</h3>
+                  <h3>Income Criteria</h3>
                   <p>{selectedScholarship.income}</p>
                 </div>
               )}
 
               {selectedScholarship.provider && (
                 <div className="modal-section">
-                  <h3>🏛️ Provider</h3>
+                  <h3>Provider</h3>
                   <p>{selectedScholarship.provider}</p>
                 </div>
               )}
 
               {selectedScholarship.applicationLink && (
                 <div className="modal-section">
-                  <h3>🔗 Application Link</h3>
+                  <h3>Application</h3>
                   <a
                     href={selectedScholarship.applicationLink}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="application-link"
                   >
-                    Apply Now →
+                    Apply on official site
                   </a>
                 </div>
               )}

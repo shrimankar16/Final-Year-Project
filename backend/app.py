@@ -28,8 +28,8 @@ def load_model():
     
     # Get paths relative to backend directory
     project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    model_path = os.path.join(project_root, 'scholarship_model.pkl')
-    data_path = os.path.join(project_root, 'master_scholarships_dataset.csv')
+    model_path = os.path.join(project_root, 'data', 'scholarship_model.pkl')
+    data_path = os.path.join(project_root, 'data', 'master_scholarships_dataset.csv')
     
     print(f"Loading model from: {model_path}")
     print(f"Loading data from: {data_path}")

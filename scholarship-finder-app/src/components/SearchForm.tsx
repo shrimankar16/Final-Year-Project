@@ -25,7 +25,7 @@ function SearchForm({ onSearch, onRecommend, mode }: SearchFormProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (mode === 'recommend') {
       onRecommend({
         category: formData.category,
@@ -47,18 +47,22 @@ function SearchForm({ onSearch, onRecommend, mode }: SearchFormProps) {
   return (
     <div className="search-form-container">
       <div className="form-header">
-        <h2>{mode === 'recommend' ? '🎯 Get Personalized Recommendations' : '🔍 Search Scholarships'}</h2>
+        <h2>
+          {mode === 'recommend'
+            ? 'Get Personalised Recommendations'
+            : 'Search Scholarships'}
+        </h2>
         <p>
           {mode === 'recommend'
-            ? 'Tell us about yourself and we\'ll find the best scholarships for you'
-            : 'Filter and search through our database of scholarships'}
+            ? 'Enter your details to find scholarships matched to your profile.'
+            : 'Filter through the scholarship database by category, state, or keyword.'}
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="search-form">
         <div className="form-grid">
           <div className="form-group">
-            <label htmlFor="category">📚 Category</label>
+            <label htmlFor="category">Category</label>
             <select
               id="category"
               name="category"
@@ -74,12 +78,12 @@ function SearchForm({ onSearch, onRecommend, mode }: SearchFormProps) {
               <option value="VJNT">VJNT</option>
               <option value="SBC">SBC (Special Backward Class)</option>
               <option value="Minority">Minority</option>
-              <option value="Open">Open/General</option>
+              <option value="Open">Open / General</option>
             </select>
           </div>
 
           <div className="form-group">
-            <label htmlFor="state">📍 State</label>
+            <label htmlFor="state">State</label>
             <select
               id="state"
               name="state"
@@ -99,7 +103,7 @@ function SearchForm({ onSearch, onRecommend, mode }: SearchFormProps) {
           {mode === 'recommend' && (
             <>
               <div className="form-group">
-                <label htmlFor="qualification">🎓 Qualification</label>
+                <label htmlFor="qualification">Qualification</label>
                 <select
                   id="qualification"
                   name="qualification"
@@ -110,7 +114,7 @@ function SearchForm({ onSearch, onRecommend, mode }: SearchFormProps) {
                   <option value="">Select Qualification</option>
                   <option value="SSC">SSC (10th)</option>
                   <option value="HSC">HSC (12th)</option>
-                  <option value="FYJC">FYJC (11th-12th)</option>
+                  <option value="FYJC">FYJC (11th–12th)</option>
                   <option value="Graduation">Graduation</option>
                   <option value="Post-graduation">Post-Graduation</option>
                   <option value="Professional">Professional Courses</option>
@@ -120,14 +124,14 @@ function SearchForm({ onSearch, onRecommend, mode }: SearchFormProps) {
               </div>
 
               <div className="form-group">
-                <label htmlFor="income">💰 Annual Family Income (₹)</label>
+                <label htmlFor="income">Annual Family Income (INR)</label>
                 <input
                   type="number"
                   id="income"
                   name="income"
                   value={formData.income}
                   onChange={handleChange}
-                  placeholder="e.g., 250000"
+                  placeholder="e.g. 250000"
                   min="0"
                   required
                 />
@@ -137,21 +141,21 @@ function SearchForm({ onSearch, onRecommend, mode }: SearchFormProps) {
 
           {mode === 'search' && (
             <div className="form-group full-width">
-              <label htmlFor="search">🔎 Search Keywords</label>
+              <label htmlFor="search">Keywords</label>
               <input
                 type="text"
                 id="search"
                 name="search"
                 value={formData.search}
                 onChange={handleChange}
-                placeholder="e.g., merit, engineering, post-matric..."
+                placeholder="e.g. merit, engineering, post-matric"
               />
             </div>
           )}
         </div>
 
         <button type="submit" className="submit-btn">
-          {mode === 'recommend' ? '✨ Find My Scholarships' : '🔍 Search Now'}
+          {mode === 'recommend' ? 'Find Scholarships' : 'Search'}
         </button>
       </form>
     </div>
