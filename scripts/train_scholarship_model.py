@@ -18,7 +18,7 @@ class ScholarshipRecommender:
         self.tfidf_matrix = None
         self.feature_columns = []
         
-    def load_data(self, filepath='master_scholarships_dataset.csv'):
+    def load_data(self, filepath='../data/master_scholarships_dataset.csv'):
         """Load the master dataset"""
         print("📂 Loading master dataset...")
         self.df = pd.read_csv(filepath, encoding='utf-8')
@@ -100,7 +100,7 @@ class ScholarshipRecommender:
         
         return recommendations
     
-    def save_model(self, filename='scholarship_model.pkl'):
+    def save_model(self, filename='../data/scholarship_model.pkl'):
         """Save the trained model"""
         print(f"\n💾 Saving model to {filename}...")
         
@@ -117,7 +117,7 @@ class ScholarshipRecommender:
         print(f"✓ Model saved successfully!")
     
     @staticmethod
-    def load_model(filename='scholarship_model.pkl'):
+    def load_model(filename='../data/scholarship_model.pkl'):
         """Load a trained model"""
         print(f"📂 Loading model from {filename}...")
         
@@ -143,7 +143,7 @@ def main():
     recommender = ScholarshipRecommender()
     
     # Load data
-    recommender.load_data('master_scholarships_dataset.csv')
+    recommender.load_data('../data/master_scholarships_dataset.csv')
     
     # Create features
     recommender.create_combined_features()
@@ -152,7 +152,7 @@ def main():
     recommender.train_tfidf_model()
     
     # Save model
-    recommender.save_model('scholarship_model.pkl')
+    recommender.save_model('../data/scholarship_model.pkl')
     
     print()
     print("=" * 70)

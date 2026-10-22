@@ -5,7 +5,7 @@ echo   SCHOLARSHIP FINDER - Backend Server
 echo ============================================================
 echo.
 echo Installing dependencies...
-C:\Users\Shrijay\AppData\Local\Programs\Python\Python314\python.exe -m pip install -q flask flask-cors pandas scikit-learn numpy
+python -m pip install -q flask flask-cors pandas scikit-learn numpy
 
 echo.
 echo Starting backend server...
@@ -17,4 +17,4 @@ echo ============================================================
 echo.
 
 cd backend
-C:\Users\Shrijay\AppData\Local\Programs\Python\Python314\python.exe app.py
+python app.py

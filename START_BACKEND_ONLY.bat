@@ -5,6 +5,6 @@ echo ===============================================
 echo.
 
 cd backend
-C:\Users\Shrijay\AppData\Local\Programs\Python\Python314\python.exe app.py
+python app.py
 
 pause

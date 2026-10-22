@@ -36,13 +36,13 @@ if not exist "scholarship-finder-app\package.json" (
     pause
     exit /b 1
 )
-if not exist "scholarship_model.pkl" (
-    echo ERROR: ML model not found!
+if not exist "data\scholarship_model.pkl" (
+    echo ERROR: ML model not found in data folder!
     pause
     exit /b 1
 )
-if not exist "master_scholarships_dataset.csv" (
-    echo ERROR: Dataset not found!
+if not exist "data\master_scholarships_dataset.csv" (
+    echo ERROR: Dataset not found in data folder!
     pause
     exit /b 1
 )
