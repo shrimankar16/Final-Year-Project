@@ -1,0 +1,7 @@
+{
+  "buildCommand": "cd scholarship-finder-app && npm run build",
+  "outputDirectory": "scholarship-finder-app/dist",
+  "devCommand": "cd scholarship-finder-app && npm run dev",
+  "installCommand": "cd scholarship-finder-app && npm install",
+  "framework": null
+}
